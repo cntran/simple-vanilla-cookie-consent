@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Simple Vanilla Cookie Consent: live demo</title>
+<meta name="description" content="Live demo of Simple Vanilla Cookie Consent, a dependency-free WordPress cookie consent plugin.">
+<link rel="stylesheet" href="../assets/css/svcc-public.css">
+<style>
+  :root { --ink:#1d1b26; --muted:#5d5a6b; --line:#e5e3ec; --accent:#4f46e5; --ok:#047857; --off:#9b9aa6; }
+  * { box-sizing: border-box; }
+  body { margin:0; font:400 1rem/1.6 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; color:var(--ink); background:#f7f6fb; }
+  .wrap { width:min(100% - 2.5rem, 60rem); margin-inline:auto; }
+  header { padding:1.25rem 0; border-bottom:1px solid var(--line); background:#fff; }
+  header .wrap { display:flex; justify-content:space-between; align-items:center; gap:1rem; flex-wrap:wrap; }
+  .logo { font-weight:700; letter-spacing:-0.01em; }
+  header a { color:var(--muted); font-size:.9rem; }
+  main { padding:3rem 0 12rem; }
+  h1 { font-size:clamp(1.9rem,1.4rem + 2vw,2.75rem); line-height:1.1; letter-spacing:-0.03em; margin:0 0 .75rem; }
+  .lead { max-width:40rem; color:var(--muted); margin:0 0 2rem; }
+  .grid { display:grid; gap:1.25rem; }
+  @media (min-width:48rem) { .grid { grid-template-columns:1fr 1fr; } }
+  .card { background:#fff; border:1px solid var(--line); border-radius:12px; padding:1.25rem 1.4rem; }
+  .card h2 { font-size:1rem; margin:0 0 .75rem; }
+  .status { list-style:none; margin:0; padding:0; }
+  .status li { display:flex; justify-content:space-between; gap:1rem; padding:.45rem 0; border-bottom:1px solid var(--line); }
+  .status li:last-child { border-bottom:0; }
+  .pill { font-size:.8rem; font-weight:600; padding:.1rem .6rem; border-radius:999px; background:#efeef4; color:var(--muted); }
+  .pill.on { background:#d1fae5; color:var(--ok); }
+  #log { margin:0; padding-left:1.1rem; color:var(--muted); font-size:.92rem; min-height:3rem; }
+  #log:empty::before { content:"Nothing has loaded yet: no consent given."; margin-left:-1.1rem; }
+  .actions { display:flex; flex-wrap:wrap; gap:.75rem; margin-top:1.5rem; }
+  .actions button { text-decoration:none; font:inherit; font-weight:600; padding:.6rem 1rem; border-radius:8px; border:1px solid var(--line); background:#fff; color:var(--ink); cursor:pointer; }
+  .actions button.primary { background:var(--accent); border-color:var(--accent); color:#fff; }
+  .note { margin-top:2rem; font-size:.9rem; color:var(--muted); max-width:44rem; }
+  :focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+</style>
+</head>
+<body>
+<header><div class="wrap"><span class="logo">Example Store</span><a href="https://github.com/cntran/simple-vanilla-cookie-consent">Plugin source on GitHub</a></div></header>
+<main class="wrap">
+  <h1>Cookie consent, without the bloat</h1>
+  <p class="lead">This page runs the plugin's real front-end CSS, JavaScript and banner markup. The example scripts on this page are gated: none of them runs until you consent to its category.</p>
+  <div class="grid">
+    <section class="card" aria-labelledby="consent-title">
+      <h2 id="consent-title">Your consent</h2>
+      <ul class="status" id="status">
+        <li>Necessary <span class="pill on">Always on</span></li>
+        <li>Analytics <span class="pill" data-demo-cat="analytics">Off</span></li>
+        <li>Marketing <span class="pill" data-demo-cat="marketing">Off</span></li>
+        <li>Preferences <span class="pill" data-demo-cat="preferences">Off</span></li>
+      </ul>
+    </section>
+    <section class="card" aria-labelledby="log-title">
+      <h2 id="log-title">Scripts that have run</h2>
+      <ol id="log" aria-live="polite"></ol>
+    </section>
+  </div>
+  <div class="actions">
+    <button type="button" class="primary svcc-open-prefs-btn">Cookie preferences</button>
+    <button type="button" id="reset">Reset demo</button>
+  </div>
+  <p class="note">Consent is stored in this browser's localStorage only. Turning a category off takes effect on the next page load, so use "Reset demo" to start over. In WordPress the same banner is configured from Settings &gt; Cookie Consent, which also has a script scanner and a consent audit log; those need a server and are not part of this static demo.</p>
+</main>
+
+<!-- Example of an in-template script converted to the blocked form: it runs only after Marketing consent. -->
+<script type="text/plain" data-svcc-category="marketing">svccDemo.fired("marketing", "Inline tag converted to type=\"text/plain\"")</script>
+
+<script>
+  window.svccDemo = {
+    fired: function (cat, label) {
+      var li = document.createElement("li");
+      li.textContent = label + " (" + cat + ")";
+      document.getElementById("log").appendChild(li);
+    }
+  };
+  function svccDemoStatus() {
+    var c = (window.SVCC && SVCC.getConsent()) || {};
+    var cats = c.categories || c;
+    document.querySelectorAll("[data-demo-cat]").forEach(function (el) {
+      var on = !!cats[el.dataset.demoCat];
+      el.textContent = on ? "Granted" : "Off";
+      el.classList.toggle("on", on);
+    });
+  }
+  window.addEventListener("svccConsentUpdated", svccDemoStatus);
+  document.addEventListener("DOMContentLoaded", function () {
+    svccDemoStatus();
+    document.getElementById("reset").addEventListener("click", function () {
+      localStorage.removeItem(SVCC_Config.storageKey);
+      location.reload();
+    });
+  });
+</script>
+<!-- Banner markup and config below are generated by the plugin (SVCC_Public::render_banner and build_config_js). -->
+		<div id="svcc-banner" class="svcc-banner" role="region" aria-label="Cookie Consent" aria-hidden="true" hidden>
+			<div class="svcc-banner__inner">
+				<div class="svcc-banner__content">
+					<p class="svcc-banner__message" id="svcc-banner-message"></p>
+					<a id="svcc-privacy-link" class="svcc-banner__privacy-link" href="#" target="_blank" rel="noopener noreferrer" hidden>Privacy Policy</a>
+				</div>
+				<div class="svcc-banner__actions">
+					<button type="button" id="svcc-btn-accept-all" class="svcc-btn svcc-btn--primary"></button>
+					<button type="button" id="svcc-btn-reject" class="svcc-btn svcc-btn--secondary"></button>
+					<button type="button" id="svcc-btn-customize" class="svcc-btn svcc-btn--ghost"></button>
+				</div>
+			</div>
+		</div>
+
+		<div id="svcc-overlay" class="svcc-overlay" aria-hidden="true" hidden>
+			<div id="svcc-preferences" class="svcc-preferences" role="dialog" aria-modal="true" aria-labelledby="svcc-prefs-title" tabindex="-1">
+				<div class="svcc-preferences__header">
+					<h2 id="svcc-prefs-title" class="svcc-preferences__title"></h2>
+					<button type="button" id="svcc-btn-close-prefs" class="svcc-btn-icon" aria-label="Close preferences">
+						<svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true" focusable="false">
+							<path d="M14.95 5.05a.75.75 0 0 0-1.06 0L10 8.94 6.11 5.05a.75.75 0 1 0-1.06 1.06L8.94 10l-3.89 3.89a.75.75 0 1 0 1.06 1.06L10 11.06l3.89 3.89a.75.75 0 1 0 1.06-1.06L11.06 10l3.89-3.89a.75.75 0 0 0 0-1.06z"/>
+						</svg>
+					</button>
+				</div>
+
+				<div class="svcc-preferences__body">
+					<!-- Necessary (always on) -->
+					<div class="svcc-category">
+						<div class="svcc-category__header">
+							<span class="svcc-category__name" data-cat="necessary"></span>
+							<span class="svcc-toggle svcc-toggle--always-on" aria-label="Always enabled">
+								Always On							</span>
+						</div>
+						<p class="svcc-category__desc" data-cat-desc="necessary"></p>
+					</div>
+
+					<!-- Analytics -->
+					<div class="svcc-category">
+						<div class="svcc-category__header">
+							<label class="svcc-category__name" for="svcc-toggle-analytics" data-cat="analytics"></label>
+							<label class="svcc-toggle" for="svcc-toggle-analytics">
+								<input type="checkbox" id="svcc-toggle-analytics" class="svcc-toggle__input" data-category="analytics">
+								<span class="svcc-toggle__slider" aria-hidden="true"></span>
+								<span class="svcc-sr-only">Enable Analytics cookies</span>
+							</label>
+						</div>
+						<p class="svcc-category__desc" data-cat-desc="analytics"></p>
+					</div>
+
+					<!-- Marketing -->
+					<div class="svcc-category">
+						<div class="svcc-category__header">
+							<label class="svcc-category__name" for="svcc-toggle-marketing" data-cat="marketing"></label>
+							<label class="svcc-toggle" for="svcc-toggle-marketing">
+								<input type="checkbox" id="svcc-toggle-marketing" class="svcc-toggle__input" data-category="marketing">
+								<span class="svcc-toggle__slider" aria-hidden="true"></span>
+								<span class="svcc-sr-only">Enable Marketing cookies</span>
+							</label>
+						</div>
+						<p class="svcc-category__desc" data-cat-desc="marketing"></p>
+					</div>
+
+					<!-- Preferences -->
+					<div class="svcc-category">
+						<div class="svcc-category__header">
+							<label class="svcc-category__name" for="svcc-toggle-preferences" data-cat="preferences"></label>
+							<label class="svcc-toggle" for="svcc-toggle-preferences">
+								<input type="checkbox" id="svcc-toggle-preferences" class="svcc-toggle__input" data-category="preferences">
+								<span class="svcc-toggle__slider" aria-hidden="true"></span>
+								<span class="svcc-sr-only">Enable Preferences cookies</span>
+							</label>
+						</div>
+						<p class="svcc-category__desc" data-cat-desc="preferences"></p>
+					</div>
+
+					<!-- Do Not Sell or Share (CCPA/CPRA) -->
+					<div class="svcc-category svcc-category--do-not-sell">
+						<div class="svcc-category__header">
+							<label class="svcc-category__name" for="svcc-toggle-do-not-sell" data-cat="doNotSell"></label>
+							<label class="svcc-toggle" for="svcc-toggle-do-not-sell">
+								<input type="checkbox" id="svcc-toggle-do-not-sell" class="svcc-toggle__input">
+								<span class="svcc-toggle__slider" aria-hidden="true"></span>
+								<span class="svcc-sr-only">Do not sell or share my personal information</span>
+							</label>
+						</div>
+						<p class="svcc-category__desc" data-cat-desc="doNotSell"></p>
+						<p class="svcc-category__gpc-note" id="svcc-dns-gpc-note" hidden></p>
+					</div>
+				</div>
+
+				<div class="svcc-preferences__footer">
+					<button type="button" id="svcc-btn-save-prefs" class="svcc-btn svcc-btn--primary svcc-btn--full"></button>
+				</div>
+			</div>
+		</div>
+		
+<script>var SVCC_Config = {"version":"1","position":"bottom","privacyPolicyUrl":"","storageKey":"svcc_consent","gcmEnabled":false,"auditEnabled":false,"auditRestUrl":"#","debugEnabled":false,"text":{"bannerMessage":"We use cookies to improve your experience. Some cookies are necessary for the site to function. Others are used for analytics, marketing, and personalization. Please choose your preferences.","acceptAll":"Accept All","reject":"Reject Non-Essential","customize":"Customize","savePrefs":"Save Preferences","categories":{"necessary":"Necessary","analytics":"Analytics","marketing":"Marketing","preferences":"Preferences","doNotSell":"Do Not Sell or Share My Personal Information"},"categoryDesc":{"necessary":"Required for core site functionality \u2014 things like security, remembering items in a cart, and balancing load across our servers. The site can't work properly without these, so they can't be turned off.","analytics":"Helps us understand how visitors use the site \u2014 which pages get viewed, how long people stay, and where traffic comes from \u2014 so we can find and fix problems and improve the experience. Includes tools like Google Analytics.","marketing":"Used by us and our advertising partners to build a profile of your interests based on your activity here and on other sites, and to show you ads that are more relevant to you. Includes tools like Meta Pixel and Google Ads.","preferences":"Remembers choices you've made (like region or language) and supports extra features such as live chat widgets and embedded videos, so the site feels more tailored to you.","doNotSell":"Under California and similar state privacy laws, you have the right to opt out of the sale or sharing of your personal information. Turning this on disables Analytics and Marketing above \u2014 the two categories that involve sharing data with third parties. It does not affect Necessary or Preferences, since those aren't considered a sale of data."},"doNotSellGpcNote":"Your browser is sending a Global Privacy Control opt-out signal, so this is already applied automatically and can't be switched off here.","prefsTitle":"Cookie Preferences","prefsClose":"Close","cookiePrefsBtn":"Cookie Preferences"},"snippets":{"analytics":"\u003Cscript\u003EsvccDemo.fired(\"analytics\", \"Analytics tag (admin-pasted snippet)\")\u003C/script\u003E","marketing":"\u003Cscript\u003EsvccDemo.fired(\"marketing\", \"Marketing pixel (admin-pasted snippet)\")\u003C/script\u003E","preferences":"\u003Cscript\u003EsvccDemo.fired(\"preferences\", \"Chat widget (admin-pasted snippet)\")\u003C/script\u003E"},"registeredScripts":[]};</script>
+<script src="../assets/js/svcc-public.js"></script>
+</body>
+</html>
